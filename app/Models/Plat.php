@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -13,13 +14,13 @@ class Plat extends Model
         'prix',
         'photo',
         'disponible',
-        'categorie_id',
+        'categorie_id'
     ];
 
     protected function casts(): array
     {
         return [
-            'disponible' => 'boolean',
+            'disponible' => 'boolean'
         ];
     }
 
@@ -32,7 +33,7 @@ class Plat extends Model
     {
         $prix = (float) $this->prix;
 
-        if ($prix == floor($prix)) {
+        if ($prix === floor($prix)) {
             return number_format($prix, 0, ',', ' ') . ' DH';
         }
 
@@ -41,9 +42,8 @@ class Plat extends Model
 
     public function getPrixInputAttribute(): string
     {
-        return rtrim(
-            rtrim(number_format((float) $this->prix, 2, '.', ''), '0'),
-            '.'
-        );
+        $prix = number_format((float) $this->prix, 2, '.', '');
+
+        return rtrim(rtrim($prix, '0'), '.');
     }
 }

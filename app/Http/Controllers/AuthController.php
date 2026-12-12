@@ -19,7 +19,7 @@ class AuthController extends Controller
         $email = trim($request->input('email', ''));
         $password = $request->input('password', '');
 
-        if ($email === '' || $password === '') {
+        if (empty($email) || empty($password)) {
             return back()->withInput(['email' => $email])
                 ->with('login_error', 'Ce champ est obligatoire.');
         }
@@ -31,21 +31,20 @@ class AuthController extends Controller
 
         $user = User::where('email', $email)->first();
 
-        if (!$user || !Hash::check($password, $user->password)) {
+        if ($user == null || !Hash::check($password, $user->password)) {
             return back()->withInput(['email' => $email])
                 ->with('login_error', 'Adresse e-mail ou mot de passe incorrect.');
         }
 
-        if ($user->statut === 'Suspendu') {
+        if ($user->statut == 'Suspendu') {
             return back()->withInput(['email' => $email])
                 ->with('login_error', 'Votre compte est suspendu. Contactez le restaurant.');
         }
 
         Auth::login($user);
-
         $request->session()->regenerate();
 
-        if ($user->role === 'Client') {
+        if ($user->role == 'Client') {
             return redirect()->intended('/');
         }
 
@@ -53,12 +52,12 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request)
-    {
-        Auth::logout();
+{
+    Auth::logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
-        return redirect()->route('login');
-    }
+    return redirect()->route('home');
+}
 }

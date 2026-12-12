@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\Categorie;
 use App\Models\Plat;
 use Illuminate\Http\Request;
@@ -9,17 +11,17 @@ class PlatController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->q;
-        $cat_id = $request->cat; // mixed naming
+        $search = $request->input('q');
+        $categoryId = $request->input('cat');
 
         $query = Plat::with('categorie');
-        
-        if($cat_id) {
-            $query->where('categorie_id', $cat_id);
+
+        if ($categoryId) {
+            $query->where('categorie_id', $categoryId);
         }
-        
-        if($search) {
-            $query->where('nom', 'like', "%$search%");
+
+        if ($search) {
+            $query->where('nom', 'like', '%' . $search . '%');
         }
 
         $plats = $query->orderBy('nom')->get();
@@ -28,7 +30,7 @@ class PlatController extends Controller
             'plats' => $plats,
             'cats' => Categorie::orderBy('ordre')->get(),
             'q' => $search,
-            'cat' => $cat_id,
+            'cat' => $categoryId,
             'isAdmin' => $request->user()->isAdmin(),
         ]);
     }
@@ -60,12 +62,14 @@ class PlatController extends Controller
 
             if ($request->hasFile('photo')) {
                 $folder = public_path('uploads/plats');
+
                 if (!file_exists($folder)) {
                     mkdir($folder, 0755, true);
                 }
-                $img = $request->file('photo');
-                $photoName = $img->hashName();
-                $img->move($folder, $photoName);
+
+                $image = $request->file('photo');
+                $photoName = $image->hashName();
+                $image->move($folder, $photoName);
             }
 
             Plat::create([
@@ -77,11 +81,13 @@ class PlatController extends Controller
                 'disponible' => $request->boolean('disponible'),
             ]);
 
-            return redirect()->route('menu.index')->with('ok', 'Plat ajouté avec succès !');
-
+            return redirect()->route('menu.index')
+                ->with('ok', 'Plat ajouté avec succès !');
         } catch (\Exception $e) {
             Log::error('Erreur ajout plat : ' . $e->getMessage());
-            return back()->withInput()->with('err', 'Une erreur est survenue lors de l’ajout du plat.');
+
+            return back()->withInput()
+                ->with('err', 'Une erreur est survenue lors de l’ajout du plat.');
         }
     }
 
@@ -90,6 +96,7 @@ class PlatController extends Controller
         try {
             if ($plat->photo) {
                 $path = public_path('uploads/plats/' . $plat->photo);
+
                 if (file_exists($path)) {
                     unlink($path);
                 }
@@ -97,10 +104,11 @@ class PlatController extends Controller
 
             $plat->delete();
 
-            return redirect()->route('menu.index')->with('ok', 'Plat supprimé avec succès.');
-
+            return redirect()->route('menu.index')
+                ->with('ok', 'Plat supprimé avec succès.');
         } catch (\Exception $e) {
             Log::error('Erreur suppression plat : ' . $e->getMessage());
+
             return back()->with('err', 'Erreur lors de la suppression du plat.');
         }
     }
@@ -115,7 +123,7 @@ class PlatController extends Controller
 
     public function update(Request $request, Plat $plat)
     {
-        $data = $request->validate([
+        $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
             'prix' => 'required|numeric|min:0',
@@ -135,32 +143,35 @@ class PlatController extends Controller
         ]);
 
         try {
-            $data['disponible'] = $request->boolean('disponible');
+            $validated['disponible'] = $request->boolean('disponible');
 
             if ($request->hasFile('photo')) {
                 $folder = public_path('uploads/plats');
+
                 if (!file_exists($folder)) {
                     mkdir($folder, 0755, true);
                 }
 
                 if ($plat->photo && file_exists($folder . '/' . $plat->photo)) {
-                    @unlink($folder . '/' . $plat->photo);
+                    unlink($folder . '/' . $plat->photo);
                 }
 
-                $img = $request->file('photo');
-                $photoName = $img->hashName();
-                $img->move($folder, $photoName);
+                $image = $request->file('photo');
+                $photoName = $image->hashName();
+                $image->move($folder, $photoName);
 
-                $data['photo'] = $photoName;
+                $validated['photo'] = $photoName;
             }
 
-            $plat->update($data);
+            $plat->update($validated);
 
-            return redirect()->route('menu.index')->with('ok', 'Plat modifié avec succès !');
-
+            return redirect()->route('menu.index')
+                ->with('ok', 'Plat modifié avec succès !');
         } catch (\Exception $e) {
             Log::error('Erreur modification plat : ' . $e->getMessage());
-            return back()->withInput()->with('err', 'Erreur lors de la modification du plat.');
+
+            return back()->withInput()
+                ->with('err', 'Erreur lors de la modification du plat.');
         }
     }
 
@@ -170,9 +181,11 @@ class PlatController extends Controller
             $plat->update([
                 'disponible' => !$plat->disponible,
             ]);
+
             return back()->with('ok', 'Disponibilité modifiée.');
         } catch (\Exception $e) {
             Log::error('Erreur disponibilité plat : ' . $e->getMessage());
+
             return back()->with('err', 'Erreur lors du changement de disponibilité.');
         }
     }

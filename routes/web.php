@@ -4,7 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PlatController;
 
 // Login page is the first page
-Route::get('/', [AuthController::class, 'show'])->name('login');
+Route::get('/', [AuthController::class, 'show'])->name('home');
 
 // Login
 Route::post('/login', [AuthController::class, 'login'])

@@ -27,8 +27,8 @@
         <div class="flash err">
             <strong>Veuillez corriger les erreurs suivantes :</strong>
             <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                @foreach($errors->all() as $err_msg)
+                    <li>{{ $err_msg }}</li>
                 @endforeach
             </ul>
         </div>
@@ -47,9 +47,9 @@
         >
         <select name="cat">
             <option value="">Toutes les catégories</option>
-            @foreach($cats as $category)
-                <option value="{{ $category->id }}" @selected($cat == $category->id)>
-                    {{ $category->nom }}
+            @foreach($cats as $cat_item)
+                <option value="{{ $cat_item->id }}" {{ $cat == $cat_item->id ? 'selected' : '' }}>
+                    {{ $cat_item->nom }}
                 </option>
             @endforeach
         </select>
@@ -190,12 +190,12 @@
                     required
                 >
                     <option value="">Choisir une catégorie</option>
-                    @foreach($cats as $category)
+                    @foreach($cats as $cat_item)
                         <option
-                            value="{{ $category->id }}"
-                            @selected(old('categorie_id') == $category->id)
+                            value="{{ $cat_item->id }}"
+                            {{ old('categorie_id') == $cat_item->id ? 'selected' : '' }}
                         >
-                            {{ $category->nom }}
+                            {{ $cat_item->nom }}
                         </option>
                     @endforeach
                 </select>
@@ -218,7 +218,7 @@
                         type="checkbox"
                         name="disponible"
                         value="1"
-                        @checked(old('disponible', '1') == '1')
+                        {{ old('disponible', '1') == '1' ? 'checked' : '' }}
                     >
                     Disponible
                 </label>
@@ -245,8 +245,8 @@
                 <input type="number" name="prix" id="editPrix" step="0.01" min="0" required>
                 <label for="editCategorie">Catégorie</label>
                 <select name="categorie_id" id="editCategorie" required>
-                    @foreach($cats as $category)
-                        <option value="{{ $category->id }}">{{ $category->nom }}</option>
+                    @foreach($cats as $cat_item)
+                        <option value="{{ $cat_item->id }}">{{ $cat_item->nom }}</option>
                     @endforeach
                 </select>
                 <label for="editPhoto">Nouvelle photo</label>
@@ -266,28 +266,32 @@
     </div>
 @endif
 <script>
-    function openModal(modalId) {
-        document.getElementById(modalId)?.classList.add('show');
+    function openModal(id) {
+        document.getElementById(id).classList.add('show');
     }
+    
     function closeModal(modalId) {
-        document.getElementById(modalId)?.classList.remove('show');
+        document.getElementById(modalId).classList.remove('show');
     }
+
     function openEditModal(id, name, description, price, categoryId, isAvailable) {
         document.getElementById('editNom').value = name;
-        document.getElementById('editDescription').value = description ?? '';
+        document.getElementById('editDescription').value = description ? description : '';
         document.getElementById('editPrix').value = price;
         document.getElementById('editCategorie').value = categoryId;
         document.getElementById('editDisponible').checked = Boolean(isAvailable);
-        document.getElementById('editForm').action = `{{ url('/plats') }}/${id}`;
+        document.getElementById('editForm').action = '/plats/' + id;
         openModal('editModal');
     }
-    document.querySelectorAll('.modal').forEach((modal) => {
-        modal.addEventListener('click', (event) => {
-            if (event.target === modal) {
-                modal.classList.remove('show');
+
+    document.querySelectorAll('.modal').forEach(function(m) {
+        m.addEventListener('click', function(e) {
+            if (e.target === m) {
+                m.classList.remove('show');
             }
         });
     });
+
     @if($errors->any() && session('form_type') === 'add')
         openModal('addModal');
     @endif

@@ -1,14 +1,41 @@
 <script setup lang="ts">
-import AuthLayout from '@/layouts/auth/AuthSimpleLayout.vue';
+import { Link } from '@inertiajs/vue3';
+import { LogOut } from '@lucide/vue';
 
-const { title = '', description = '' } = defineProps<{
-    title?: string;
-    description?: string;
+import {
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
+
+import UserInfo from '@/components/UserInfo.vue';
+import { logout } from '@/routes';
+import type { User } from '@/types';
+
+defineProps<{
+    user: User;
 }>();
 </script>
 
 <template>
-    <AuthLayout :title="title" :description="description">
-        <slot />
-    </AuthLayout>
+    <DropdownMenuLabel class="p-0 font-normal">
+        <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+            <UserInfo :user="user" :show-email="true" />
+        </div>
+    </DropdownMenuLabel>
+
+    <DropdownMenuSeparator />
+
+    <DropdownMenuItem :as-child="true">
+        <Link
+            :href="logout()"
+            method="post"
+            as="button"
+            class="block w-full cursor-pointer"
+            data-test="logout-button"
+        >
+            <LogOut class="mr-2 h-4 w-4" />
+            Déconnexion
+        </Link>
+    </DropdownMenuItem>
 </template>

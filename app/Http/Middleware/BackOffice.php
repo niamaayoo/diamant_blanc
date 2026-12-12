@@ -13,16 +13,14 @@ class BackOffice
         $user = $request->user();
 
         if (!$user) {
-            return redirect()->guest(route('login'));
+            return redirect()->guest(route('home'));
         }
 
-        $isStaff = in_array($user->role, ['Personnel', 'Administrateur'], true);
-
-        if (!$isStaff) {
+        if (!in_array($user->role, ['Personnel', 'Administrateur'], true)) {
             abort(403, 'Accès non autorisé.');
         }
 
-        if ($level === 'admin' && !$user->isAdmin()) {
+        if ($level == 'admin' && !$user->isAdmin()) {
             abort(403, 'Accès non autorisé.');
         }
 
